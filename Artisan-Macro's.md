@@ -1,6 +1,8 @@
 # Endwalker Relics
 
-## Macro's (These are assuming that you have it penta-melded as teamcraft suggest for the high end melds)
+## Macro's
+
+These are assuming that you have it penta-melded as teamcraft suggest for the high end melds
 
 ### Stage 1
 ```
