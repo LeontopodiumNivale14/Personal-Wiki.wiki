@@ -1,0 +1,1 @@
+There's a lot of components in VBM. The purpose of this guide is to try and atleast _cover_ the basics, and where to find them as well.
