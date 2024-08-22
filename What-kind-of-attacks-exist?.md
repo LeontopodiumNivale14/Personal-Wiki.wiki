@@ -10,7 +10,7 @@ class NameofAttack(BossModule module) :
 just as a gentle reminder. The name `NameofAttack` can be anything you want. Just... please make it reasonable/make it make sense.
 
 # Index
-[]()
+[Adds/Multi-Adds](https://github.com/LeontopodiumNivale14/Personal-Wiki/wiki/What-kind-of-attacks-exist%3F#adsmultiple-ads)
 
 ## Ads/Multiple Ads  
 * Use case: In fights where you need to make adds that are targetable/visible either shown on the mini-map, or part of the list of selectable ads in a boss module. 
