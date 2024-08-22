@@ -38,7 +38,7 @@ class MultiAddModule(BossModule module) : Components.AddsMulti(module, [(uint)OI
 
 Multi-Target Example: 
 ```c#
-// pulled from Keeper of the Lake Module
+// pulled from D18TheKeeperoftheLake.D182MagitekGunship
 
 public enum OID : uint
 {
