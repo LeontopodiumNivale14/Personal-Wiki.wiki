@@ -30,7 +30,9 @@ Cone:
 ```c# 
 new AOEShapeCone(float Radius, Angle HalfAngle, [Angle DirectionOffset = default])
 
-// Radius = size | Angle HalfAngle = Angle the attack has /2 | Angle DirectionOffset = ??? (need to experiment on this one)
+// Radius = size 
+// Angle HalfAngle = Angle the attack has /2 
+// Angle DirectionOffset = ??? (need to experiment on this one)
 ```
 
 
