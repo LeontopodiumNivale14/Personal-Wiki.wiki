@@ -134,7 +134,13 @@ And the last line:
 public class BossName(WorldState ws, Actor primary) : BossModule(ws, primary, new(x, z), new ArenaBoundsXXX(20));
 ```
 * `BossName` is once again the name of the boss that you've used through this whole document  
-* `new(x, z)` | x and z are the center/midpoint of your whole arena. Easy way to get this is if the boss recenters itself (if it does). Another way to check it out if with the plugin `Hyperborea`. Not only is it great for screenshots, but also great for just be able to walk in area's that the game normally wouldn't let you re-visit.      
+* `new(x, z)` | x and z are the center/midpoint of your whole arena. This will help keep the attacks (and you) on the screen. There's a couple of ways to do this: 
+  * Easy way to get this is if the boss recenters itself you can use the position of the boss to tell where the center of the arena is (best way to do it)
+  * Another way if there's an actor in the center of the arena that you can use (good example of one of the secondary mobs being in the DIRECT center
+![image](https://github.com/user-attachments/assets/4122176a-3d66-4b19-82a0-125d4019a691)
+  * Another suggestion is while you're facing the boss's, try and run edge to edge of the arena, can do some math from there to tell the center of the arena
+  * Last suggestion is the plugin `Hyperborea`, personally use this when it's an arena that is just a pain in the ass to get to at times, or just need to go out of my way to see just the arena.
+
 * `new ArenaBoundsXXX(y)` is the shape of the arena. You have 3 pre-defined ones, and 1 custom one  
   * `new ArenaBoundsCircle(radius)` <-- Circle arena  
   * `new ArenaBoundsSquare(radius)` <-- Square arena  
@@ -260,4 +266,77 @@ If you would like to see the dropdown information i'm referencing
   * `AoeShape shape` <-- what shape is the aoe that is going off? The same logic that making the shape of the arena is applied here as well. 
   * `maxCasts` how many of these cast do you want being visible at once? Great if you have a series of the same attack going off in a sequence, but want it to only show (for a good example) 6 of the 9 cast that are going off, then have the last 3 show up after the first 3 go off. (the `MandrashockTitan` is a good example of this)
 
--- This is still a wip, I currently went to go get food, but want to get some feedback on the above so far to make sure it's clear and concise.
+```c#
+class MandraShockTitan(BossModule module) : Components.SelfTargetedAOEs(module, ActionID.MakeSpell(AID.MandrashockTitan), new AOEShapeCircle(10f), 6); // made this 6 at the second to keep the safe spot shown for 3rd hit.
+```
+
+this is a good example of limiting cast. Here the spell `MandrashockTitan` had 9 cast that normally go off in a sequence.  
+
+This is what it looks like when i limit the amount of cast down to 6 to help show the initial safe spot:  
+![image](https://github.com/user-attachments/assets/006f7e69-7c65-4e28-9fc7-8dea3235a4c9)
+![image](https://github.com/user-attachments/assets/4f20b723-6bfc-4668-bbd0-15931be7001b)
+![image](https://github.com/user-attachments/assets/169e306e-2034-46a1-b895-54615ed6dfa7)
+
+vs if you were to have all the aoe's going off/disappearing whenever the cast disappears  
+![image](https://github.com/user-attachments/assets/0667a7a3-764f-494a-81a9-2d9dc548a0e9)
+![image](https://github.com/user-attachments/assets/66967ed1-881f-46d7-9260-7b28e99fc0fa)
+![image](https://github.com/user-attachments/assets/4ecd1485-8378-4e23-9858-d96cbe6116b6)
+
+* Personally, I'd try and make it to where it's not visually overstimulating/easy to read. No reason to make it to where it's going to be confusing to the player, while also not confusing the Ai TOO much.
+
+### Testing/Loading the actions themselves
+
+So up to this point, you should have some of the actions written out, or at least one of them to test out. The way to test to see if it it works properly/if you even attached the right component. Here's where I'm currently sitting at writing up all the modules so far, but you can also just have 1 attack written out and still be in the same place. 
+
+```c#
+namespace BossMod.Endwalker.DeepDungeon.EurekaOrthos.DD10Gancanagh;
+
+public enum OID : uint
+{
+    Boss = 0x3D54, // R1.800, x?
+    PachypodiumMine = 0x3D55, // R1.500, x9
+}
+
+public enum AID : uint
+{
+    Attack = 6499, // Boss->player, no cast, single-target // direct auto attack
+    AuthoritativeShriek = 31477, // Boss->self, 3.0s cast, single-target, Activates the PachypodiumMine on the floor
+    MandrashockSingle = 31478, // 3D55->self, 5.0s cast, range 10 circle, Floor drones casting at the same time, usually within a pattern
+    MandrashockTitan = 32700, // 3D55->self, 8.0s cast, range 10 circle,  Floor drones casting in a titan-formation
+    Mandrastorm = 31479, // Boss->self, 5.0s cast, range 60 circle, Proximity AOE from boss ? distance (18.5f seems the the point where it will hit for flat damage)
+}
+
+class MandrashockSingle(BossModule module) : Components.SelfTargetedAOEs(module, ActionID.MakeSpell(AID.MandrashockSingle), new AOEShapeCircle(10f));
+class MandraShockTitan(BossModule module) : Components.SelfTargetedAOEs(module, ActionID.MakeSpell(AID.MandrashockTitan), new AOEShapeCircle(10f), 9); // made this 6 at the second to keep the safe spot shown for 3rd hit.
+class MandraStorm(BossModule module) : Components.SelfTargetedAOEs(module, ActionID.MakeSpell(AID.Mandrastorm), new AOEShapeCircle(18.5f));
+
+class DD10GancanaghStates : StateMachineBuilder
+{
+    public DD10GancanaghStates(BossModule module) : base(module)
+    {
+        TrivialPhase()
+          ;
+    }
+}
+
+[ModuleInfo(BossModuleInfo.Maturity.WIP, Contributors = "Ice", GroupType = BossModuleInfo.GroupType.CFC, GroupID = 897, NameID = 12240)]
+public class DD10Gancanagh(WorldState ws, Actor primary) : BossModule(ws, primary, new(-300, -300), new ArenaBoundsSquare(20));
+```
+
+In `TrivialPhase()` this is where you place your attack modules that get activated/telegraphed in the mini-map. And should look something to the folowing:  
+```c#
+class DD10GancanaghStates : StateMachineBuilder
+{
+    public DD10GancanaghStates(BossModule module) : base(module)
+    {
+        TrivialPhase()
+            .ActivateOnEnter<MandrashockSingle>()
+            .ActivateOnEnter<MandraShockTitan>()
+            .ActivateOnEnter<AttackModuleNameHere>();
+    }
+}
+```
+
+* `.ActivateOnEnter<AttackModuleNameHere>()` is how you have it load up with the module. `<AttackModuleNameHere>` is the name of the skill/spell itself that you decided to name it (Hopefully similar if not the same name as the skill/spell in question). For instance, `class MandrashockSingle(BossModule module)`, We're pulling `MandrashockSingle` and putting it in the `.ActivateOnEnter<>()`
+
+Once you have it put in there, you can build the plugin, load the replay, find the part where the skill goes off, and make sure it works properly! 
